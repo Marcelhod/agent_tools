@@ -21,7 +21,6 @@ packages = ["src/agent_tools"]
 [tool.uv.workspace]
 members = [
     "projects/test-app",
-    
 ]
 
 

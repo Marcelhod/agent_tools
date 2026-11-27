@@ -1,15 +1,17 @@
 import subprocess
 from pathlib import Path
 
-def create_project_structure(project_name: str, target_dir: str = ".") -> str:
+def create_project_structure(project_path: str) -> str:
     """Create a complete FastAPI project in the specified directory."""
-    target_path = Path(target_dir) / project_name
+    target_path = Path(project_path).resolve()
+    project_name = target_path.name
+
     if target_path.exists():
         return f"Error: directory '{target_path}' already exists."
 
     try:
         # 1. Base uv project
-        subprocess.run(["uv", "init", str(target_path)], capture_output=True, text=True, check=True)
+        subprocess.run(["uv", "init", "--no-package", str(target_path)], capture_output=True, text=True, check=True)
 
         # 2. FastAPI app package
         app_dir = target_path / "app"
@@ -34,10 +36,6 @@ def create_project_structure(project_name: str, target_dir: str = ".") -> str:
         # 4.5 Force generate the lock file
         subprocess.run(["uv", "lock"], cwd=target_path, capture_output=True, text=True, check=True)
 
-        # 4.6 Fix the pyproject.toml (Prevent Docker src/ error)
-        pyproject_path = target_path / "pyproject.toml"
-        with open(pyproject_path, "a") as f:
-            f.write("\n[tool.uv]\npackage = false\n")
 
         # 5. Bulletproof Dockerfile
         (target_path / "Dockerfile").write_text(

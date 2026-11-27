@@ -9,9 +9,10 @@ from .builders import (
 mcp = MCPServer("Agenttools")
 
 @mcp.tool()
-def scaffold_api(project_name: str, target_dir: str = ".") -> str:
-    """Create a brand new FastAPI project structure. Use this tool FIRST when starting a new project."""
-    return create_project_structure(project_name, target_dir)
+def scaffold_api(project_path: str) -> str:
+    """Create a brand new FastAPI project structure.
+    Pass the full target folder path including the project name, e.g., 'projects/hr-agent'."""
+    return create_project_structure(project_path)
 
 @mcp.tool()
 def scaffold_database(project_path: str) -> str:
