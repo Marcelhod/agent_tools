@@ -1,6 +1,6 @@
 # Agent Tools (MCP Server)
 
-An MCP (Model Context Protocol) server that empowers AI assistants like **Continue**, **Cursor**, and **Claude Desktop** to scaffold production-ready **FastAPI** applications with **PostgreSQL**, **JWT authentication**, and **Docker**.
+An MCP (Model Context Protocol) server that empowers AI assistants like **Continue**, **Cursor**, and **Claude Desktop** to autonomously scaffold production-ready **FastAPI** applications with **PostgreSQL**, **JWT authentication**, and **Docker**.
 
 ---
 
@@ -8,12 +8,11 @@ An MCP (Model Context Protocol) server that empowers AI assistants like **Contin
 
 | Tool | Description |
 | :--- | :--- |
-| **`scaffold_api`** | Initializes a `uv`-managed FastAPI project structure. |
-| **`scaffold_database`** | Injects a PostgreSQL database layer using SQLAlchemy (auto-heals by running `scaffold_api` if needed). |
-| **`scaffold_auth`** | Configures JWT authentication routes (`/register`, `/login`). |
-| **`scaffold_docker`** | Generates a `docker-compose.yml` file for the service and database. |
-| **`scaffold_fullstack`** | Scaffolds the complete stack (`API` + `PostgreSQL` + `JWT Auth` + `Docker`) in a single command. |
-
+| **`scaffold_fullstack`** | Scaffolds the complete stack (**API** + **PostgreSQL** + **JWT Auth** + **Docker**) in a single command. |
+| **`scaffold_api`** | Initializes a `uv`-managed FastAPI project structure with `Dockerfile` and `.gitignore`. |
+| **`scaffold_database`** | Injects a PostgreSQL database layer using SQLAlchemy (`app/db/session.py`) with auto-heal support. |
+| **`scaffold_auth`** | Configures JWT authentication routes (`app/auth/routes.py` with `/register` and `/login`). |
+| **`scaffold_docker`** | Generates a `docker-compose.yml` file to orchestrate the FastAPI service and PostgreSQL database. |
 
 ---
 
@@ -21,13 +20,13 @@ An MCP (Model Context Protocol) server that empowers AI assistants like **Contin
 
 * **Python** `>= 3.10`
 * **[uv](https://astral.sh)** for execution and project management
-* An **MCP-compatible client** (Continue, Cursor, Claude Desktop)
+* An **MCP-compatible client** (Continue, Cursor, or Claude Desktop)
 
 ---
 
 ## 🛠️ Installation & Configuration
 
-Run the server directly via `uvx` in your client configuration:
+Run the server directly via `uvx` without cloning the repository:
 
 ### Continue (VS Code) — `config.yaml`
 ```yaml
@@ -60,8 +59,10 @@ mcpServers:
 
 ## 💡 Example Prompts
 
-* *"Create a new FastAPI backend called `hr-agent` inside `projects`."*
-* *"Add a PostgreSQL database, JWT authentication, and Docker setup to `projects/hr-agent`."*
+* **Full-stack in one shot:**
+  > *"Create a full-stack FastAPI application at `projects/hr-agent` with a PostgreSQL database, JWT authentication, and Docker."*
+* **Step-by-step:**
+  > *"Create a new FastAPI backend at `projects/hr-agent`, then add a PostgreSQL database and Docker setup."*
 
 ---
 
@@ -70,20 +71,26 @@ mcpServers:
 ```text
 projects/hr-agent/
 ├── app/
-│   ├── main.py
-│   ├── database.py
-│   ├── models.py
-│   ├── auth.py
-│   └── routers/
-├── Dockerfile
+│   ├── auth/
+│   │   ├── __init__.py
+│   │   └── routes.py
+│   ├── db/
+│   │   ├── __init__.py
+│   │   └── session.py
+│   ├── routers/
+│   │   └── __init__.py
+│   ├── __init__.py
+│   └── main.py
+├── .gitignore
 ├── docker-compose.yml
+├── Dockerfile
 ├── pyproject.toml
 └── uv.lock
 ```
 
 ---
 
-## 🔧 Local Development
+## 🔧 Local Development & Testing
 
 ```bash
 git clone https://github.com
