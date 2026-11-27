@@ -29,6 +29,28 @@ def scaffold_docker(project_path: str) -> str:
     """Adds Docker to a project. Pass the folder path e.g., 'projects/test-app'."""
     return create_docker_compose(project_path)
 
+@mcp.tool()
+def scaffold_fullstack(project_path: str) -> str:
+    """Create a complete full-stack FastAPI project with PostgreSQL database, JWT auth, and Docker in one step.
+    Use this when the user wants a full-stack app or asks for API + database + auth + Docker together.
+    Pass the full path e.g., 'projects/hr-agent'."""
+    steps = [
+        ("API", create_project_structure),
+        ("Database", create_db_structure),
+        ("Auth", create_auth_structure),
+        ("Docker", create_docker_compose),
+    ]
+    
+    results = []
+    for name, builder in steps:
+        output = builder(project_path)
+        results.append(f"[{name}] {output}")
+        if output.startswith(("Error:", "Failed", "Unexpected error")):
+            return "Full-stack scaffolding halted:\n" + "\n".join(results)
+            
+    return "Full-stack project scaffolded successfully:\n" + "\n".join(results)
+
+
 def main():
     mcp.run(transport="stdio")
 

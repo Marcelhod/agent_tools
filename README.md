@@ -1,38 +1,93 @@
 # Agent Tools (MCP Server)
 
-An MCP (Model Context Protocol) server that enables AI agents to autonomously scaffold production-ready FastAPI applications, complete with databases, authentication, and Docker infrastructure.
+An MCP (Model Context Protocol) server that empowers AI assistants like **Continue**, **Cursor**, and **Claude Desktop** to scaffold production-ready **FastAPI** applications with **PostgreSQL**, **JWT authentication**, and **Docker**.
 
-## 🚀 What it does
+---
 
-This tool gives AI assistants (like Continue, Cursor, or Claude Desktop) the ability to build real backend applications directly on your local machine.
+## 🚀 Available Tools
 
-* `scaffold_database` — Adds a PostgreSQL database structure (SQLAlchemy). **Features "Auto-Heal":** If the API project doesn't exist yet, this tool will automatically generate the full FastAPI project structure first, then inject the database.
-* `scaffold_auth` — Adds JWT authentication (passlib, python-jose) with login/register routes to an existing project.
-* `scaffold_docker` — Generates a `docker-compose.yml` to orchestrate the API and Database.
+| Tool | Description |
+| :--- | :--- |
+| **`scaffold_api`** | Initializes a `uv`-managed FastAPI project structure. |
+| **`scaffold_database`** | Injects a PostgreSQL database layer using SQLAlchemy (auto-heals by running `scaffold_api` if needed). |
+| **`scaffold_auth`** | Configures JWT authentication routes (`/register`, `/login`). |
+| **`scaffold_docker`** | Generates a `docker-compose.yml` file for the service and database. |
+| **`scaffold_fullstack`** | Scaffolds the complete stack (`API` + `PostgreSQL` + `JWT Auth` + `Docker`) in a single command. |
 
-## 💡 Why?
 
-Setting up a new backend by hand is repetitive. This tool lets you tell your AI assistant: *"Create a full-stack app called test-app, add a database, add JWT auth, and add Docker"*—and have it actually do it, directly inside your editor.
+---
 
-## 📋 Requirements
+## 📋 Prerequisites
 
-* Python >= 3.10
-* [uv](https://docs.astral.sh/uv/) (for packaging and running)
-* An MCP-compatible client (e.g., Continue in VS Code)
+* **Python** `>= 3.10`
+* **[uv](https://astral.sh)** for execution and project management
+* An **MCP-compatible client** (Continue, Cursor, Claude Desktop)
 
-## 🛠️ Usage
+---
 
-You don't need to clone this repository. You can run it directly via `uvx`.
+## 🛠️ Installation & Configuration
 
-### With Continue (VS Code)
+Run the server directly via `uvx` in your client configuration:
 
-Add this to your Continue `config.yaml`:
-
+### Continue (VS Code) — `config.yaml`
 ```yaml
 mcpServers:
   - name: Agent tools
     command: uvx
     args:
       - "--from"
-      - "git+https://github.com/Marcelhod/agent_tools.git"
+      - "git+https://github.com"
       - "agent-tools"
+```
+
+### Cursor / Claude Desktop — `mcp.json`
+```json
+{
+  "mcpServers": {
+    "agent-tools": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com",
+        "agent-tools"
+      ]
+    }
+  }
+}
+```
+
+---
+
+## 💡 Example Prompts
+
+* *"Create a new FastAPI backend called `hr-agent` inside `projects`."*
+* *"Add a PostgreSQL database, JWT authentication, and Docker setup to `projects/hr-agent`."*
+
+---
+
+## 📂 Generated Project Structure
+
+```text
+projects/hr-agent/
+├── app/
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   ├── auth.py
+│   └── routers/
+├── Dockerfile
+├── docker-compose.yml
+├── pyproject.toml
+└── uv.lock
+```
+
+---
+
+## 🔧 Local Development
+
+```bash
+git clone https://github.com
+cd agent_tools
+uv sync
+npx @modelcontextprotocol/inspector uv run agent-tools
+```

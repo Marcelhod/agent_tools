@@ -229,7 +229,7 @@ wheels = [
 [[package]]
 name = "hr-agent"
 version = "0.1.0"
-source = { editable = "projects/hr-agent/hr-agent" }
+source = { virtual = "projects/hr-agent" }
 dependencies = [
     { name = "fastapi" },
     { name = "uvicorn", extra = ["standard"] },
