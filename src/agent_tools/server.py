@@ -2,10 +2,16 @@ from mcp.server import MCPServer
 from .builders import (
     create_db_structure,
     create_auth_structure,
-    create_docker_compose
+    create_docker_compose,
+    create_project_structure
 )
 
 mcp = MCPServer("Agenttools")
+
+@mcp.tool()
+def scaffold_api(project_name: str, target_dir: str = ".") -> str:
+    """Create a brand new FastAPI project structure. Use this tool FIRST when starting a new project."""
+    return create_project_structure(project_name, target_dir)
 
 @mcp.tool()
 def scaffold_database(project_path: str) -> str:
