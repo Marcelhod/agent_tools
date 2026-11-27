@@ -11,7 +11,7 @@ def create_project_structure(project_path: str) -> str:
 
     try:
         # 1. Base uv project
-        subprocess.run(["uv", "init", "--no-package", str(target_path)], capture_output=True, text=True, check=True)
+        subprocess.run(["uv", "init", "--no-package","--no-workspace", str(target_path)], capture_output=True, text=True, check=True)
         default_main = target_path / "main.py"
         if default_main.exists():
             default_main.unlink()

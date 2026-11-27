@@ -18,10 +18,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_tools"]
 
-[tool.uv.workspace]
-members = [
-    "projects/test-app",
-    "projects/hr-agent",
-]
+
 
 
