@@ -35,7 +35,7 @@ mcpServers:
     command: uvx
     args:
       - "--from"
-      - "git+https://github.com"
+      - "git+https://github.com/Marcelhod/agent_tools.git"
       - "agent-tools"
 ```
 
@@ -47,7 +47,7 @@ mcpServers:
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com",
+        "git+https://github.com/Marcelhod/agent_tools.git",
         "agent-tools"
       ]
     }
@@ -93,7 +93,7 @@ projects/hr-agent/
 ## 🔧 Local Development & Testing
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Marcelhod/agent_tools
 cd agent_tools
 uv sync
 npx @modelcontextprotocol/inspector uv run agent-tools
