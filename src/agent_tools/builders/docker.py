@@ -1,35 +1,36 @@
+"""Docker Compose file for an existing project."""
+
+from __future__ import annotations
+
 from pathlib import Path
-from .api import create_project_structure
 
-def create_docker_compose(project_path: str) -> str:
-    """Adds Docker Compose. Auto-creates the API if missing."""
-    path = Path(project_path).resolve()
+COMPOSE = """services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: {db_name}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
-    if not path.exists():
-        create_project_structure(str(path))
+  api:
+    build: .
+    ports:
+      - '8000:8000'
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/{db_name}
+    depends_on:
+      - db
 
-    db_name = path.name.replace("-", "_")
-    (path / "docker-compose.yml").write_text(
-        "services:\n"
-        "  db:\n"
-        "    image: postgres:15\n"
-        "    environment:\n"
-        "      POSTGRES_USER: postgres\n"
-        "      POSTGRES_PASSWORD: postgres\n"
-        f"      POSTGRES_DB: {db_name}\n"
-        "    ports:\n"
-        "      - '5432:5432'\n"
-        "    volumes:\n"
-        "      - postgres_data:/var/lib/postgresql/data\n\n"
-        "  api:\n"
-        "    build: .\n"
-        "    ports:\n"
-        "      - '8000:8000'\n"
-        "    environment:\n"
-        f"      DATABASE_URL: postgresql://postgres:postgres@db:5432/{db_name}\n"
-        "    depends_on:\n"
-        "      - db\n\n"
-        "volumes:\n"
-        "  postgres_data:\n"
-    )
-    return f"Docker Compose file created at {path}"
+volumes:
+  postgres_data:
+"""
+
+
+def create_docker_compose(project_path: Path) -> None:
+    """Write a compose file wired to the project's database name."""
+    db_name = project_path.name.replace("-", "_")
+    (project_path / "docker-compose.yml").write_text(COMPOSE.format(db_name=db_name))

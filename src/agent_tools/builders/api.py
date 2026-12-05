@@ -1,71 +1,58 @@
+"""Base FastAPI project scaffold."""
+
+from __future__ import annotations
+
 import subprocess
 from pathlib import Path
 
-def create_project_structure(project_path: str) -> str:
-    """Create a complete FastAPI project in the specified directory."""
-    target_path = Path(project_path).resolve()
-    project_name = target_path.name
-
-    if target_path.exists():
-        return f"Error: directory '{target_path}' already exists."
-
-    try:
-        # 1. Base uv project
-        subprocess.run(["uv", "init", "--no-package","--no-workspace", str(target_path)], capture_output=True, text=True, check=True)
-        default_main = target_path / "main.py"
-        if default_main.exists():
-            default_main.unlink()
-        
-
-        # 2. FastAPI app package
-        app_dir = target_path / "app"
-        app_dir.mkdir()
-        (app_dir / "__init__.py").write_text("")
-        (app_dir / "main.py").write_text(
-            "from fastapi import FastAPI\n\n"
-            f"app = FastAPI(title=\"{project_name}\")\n\n"
-            "@app.get(\"/\")\n"
-            "def read_root():\n"
-            f"    return {{\"message\": \"Hello from {project_name}\"}}\n"
-        )
-
-        # 3. Routers package
-        routers_dir = app_dir / "routers"
-        routers_dir.mkdir()
-        (routers_dir / "__init__.py").write_text("")
-
-        # 4. Install dependencies
-        subprocess.run(["uv", "add", "fastapi", "uvicorn[standard]"], cwd=target_path, capture_output=True, text=True, check=True)
-        
-        # 4.5 Force generate the lock file
-        subprocess.run(["uv", "lock"], cwd=target_path, capture_output=True, text=True, check=True)
+DOCKERFILE = (
+    "FROM python:3.12-slim\n"
+    "WORKDIR /app\n"
+    "COPY pyproject.toml uv.lock ./\n"
+    "RUN pip install --no-cache-dir uv && uv sync --frozen --no-dev\n"
+    "COPY . .\n"
+    'CMD ["uv", "run", "--no-dev", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]\n'
+)
 
 
-        # 5. Bulletproof Dockerfile
-        (target_path / "Dockerfile").write_text(
-            "FROM python:3.12-slim\n"
-            "WORKDIR /app\n"
-            "COPY pyproject.toml .\n"
-            "RUN pip install uv && uv sync \n"
-            "COPY . .\n"
-            "CMD [\"uv\", \"run\", \"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n"
-        )
+def create_project_structure(build: Path) -> None:
+    """Create a FastAPI project inside `build` (which must not exist yet)."""
+    project_name = build.name
+    build.mkdir(parents=True, exist_ok=False)
 
-        # 6. .gitignore
-        (target_path / ".gitignore").write_text("__pycache__/\n*.pyc\n.venv/\n.env\n")
+    subprocess.run(
+        ["uv", "init", "--no-package", "--no-workspace", str(build)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    (build / "main.py").unlink(missing_ok=True)
 
-        return f"FastAPI project '{project_name}' created at {target_path}."
+    app_dir = build / "app"
+    app_dir.mkdir()
+    (app_dir / "__init__.py").write_text("")
+    (app_dir / "main.py").write_text(
+        "from fastapi import FastAPI\n\n"
+        f'app = FastAPI(title="{project_name}")\n\n'
+        '@app.get("/")\n'
+        "def read_root():\n"
+        f'    return {{"message": "Hello from {project_name}"}}\n'
+    )
 
-    except subprocess.CalledProcessError as e:
-        return f"Failed to create project: {e.stderr}"
-    except Exception as e:
-        return f"Unexpected error: {e}"
+    routers_dir = app_dir / "routers"
+    routers_dir.mkdir()
+    (routers_dir / "__init__.py").write_text("")
 
-def update_dependencies(target_dir: str = ".") -> str:
-    """Update dependencies for the uv project in the target directory."""
-    try:
-        lock = subprocess.run(["uv", "lock", "--upgrade"], cwd=target_dir, capture_output=True, text=True, check=True)
-        sync = subprocess.run(["uv", "sync"], cwd=target_dir, capture_output=True, text=True, check=True)
-        return f"Dependencies updated.\nLock: {lock.stdout}\nSync: {sync.stdout}"
-    except subprocess.CalledProcessError as e:
-        return f"Update failed: {e.stderr}"
+    subprocess.run(
+        ["uv", "add", "fastapi", "uvicorn[standard]"],
+        cwd=build,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    subprocess.run(
+        ["uv", "lock"], cwd=build, capture_output=True, text=True, check=True
+    )
+
+    (build / "Dockerfile").write_text(DOCKERFILE)
+    (build / ".gitignore").write_text("__pycache__/\n*.pyc\n.venv/\n.env\ndata/\n")
