@@ -1,32 +1,54 @@
 # Agent Tools (MCP Server)
 
-An MCP (Model Context Protocol) server that empowers AI assistants like **Continue**, **Cursor**, and **Claude Desktop** to autonomously scaffold production-ready **FastAPI** applications with **PostgreSQL**, **JWT authentication**, and **Docker**.
+An MCP (Model Context Protocol) server that lets AI assistants scaffold **FastAPI** projects with **PostgreSQL**, **JWT authentication**, and **Docker** — five tools, one call each.
+
+Works with any MCP client: Claude Desktop, Cursor, Continue, Cline, VS Code.
 
 ---
 
-## 🚀 Available Tools
+## 🚀 Tools
 
 | Tool | Description |
 | :--- | :--- |
-| **`scaffold_fullstack`** | Scaffolds the complete stack (**API** + **PostgreSQL** + **JWT Auth** + **Docker**) in a single command. |
-| **`scaffold_api`** | Initializes a `uv`-managed FastAPI project structure with `Dockerfile` and `.gitignore`. |
-| **`scaffold_database`** | Injects a PostgreSQL database layer using SQLAlchemy (`app/db/session.py`) with auto-heal support. |
-| **`scaffold_auth`** | Configures JWT authentication routes (`app/auth/routes.py` with `/register` and `/login`). |
-| **`scaffold_docker`** | Generates a `docker-compose.yml` file to orchestrate the FastAPI service and PostgreSQL database. |
+| **`scaffold_fullstack`** | Builds the complete stack (**API** + **PostgreSQL** + **JWT Auth** + **Docker**) in one call. |
+| **`scaffold_api`** | Creates a `uv`-managed FastAPI project with a `Dockerfile` and `.gitignore`. |
+| **`scaffold_database`** | Adds a SQLAlchemy layer (`app/db/session.py`) wired to `DATABASE_URL`. |
+| **`scaffold_auth`** | Adds JWT routes (`app/auth/routes.py` with `/register` and `/login`) and mounts them in `app/main.py`. |
+| **`scaffold_docker`** | Writes a `docker-compose.yml` for the API and its PostgreSQL service. |
+
+---
+
+## 🛡️ Behaviour
+
+**All-or-nothing builds.** `scaffold_api` and `scaffold_fullstack` build the project in a
+temporary staging directory and move it into place only after every step succeeds. If a
+step fails, the target path is left untouched — no half-written project for the agent to
+work with.
+
+**Failures are errors, not messages.** Tools raise instead of returning strings such as
+`"Error: ..."`, so MCP marks the call as an error and the agent sees the reason:
+
+```
+Target directory already exists and is not empty: /tmp/x. Choose a new path, or use an
+add-on tool (scaffold_database, scaffold_auth, scaffold_docker) to extend an existing project.
+```
+
+**Predictable paths.** Creating tools require a path that does not exist yet. Add-on tools
+(`scaffold_database`, `scaffold_auth`, `scaffold_docker`) extend an existing project, and
+create the base API first if the path is empty. The filesystem root, the home directory and
+non-empty targets are refused.
 
 ---
 
 ## 📋 Prerequisites
 
 * **Python** `>= 3.10`
-* **[uv](https://astral.sh)** for execution and project management
-* An **MCP-compatible client** (Continue, Cursor, or Claude Desktop)
+* **[uv](https://astral.sh)** on `PATH` (the tools call `uv init`, `uv add`, `uv lock`)
+* An **MCP-compatible client**
 
 ---
 
-## 🛠️ Installation & Configuration
-
-Run the server directly via `uvx` without cloning the repository:
+## 🛠️ Installation
 
 ### Continue (VS Code) — `config.yaml`
 ```yaml
@@ -54,6 +76,8 @@ mcpServers:
   }
 }
 ```
+
+The first run builds the package from GitHub (~40 s); later runs use uv's cache.
 
 ---
 
@@ -90,11 +114,29 @@ projects/hr-agent/
 
 ---
 
-## 🔧 Local Development & Testing
+## 🔧 Development
 
 ```bash
 git clone https://github.com/Marcelhod/agent_tools
 cd agent_tools
 uv sync
+uv run pytest          # 11 tests, offline (uv is stubbed)
 npx @modelcontextprotocol/inspector uv run agent-tools
 ```
+
+CI runs the same tests on every push.
+
+---
+
+## ⚠️ Limitations
+
+* Scaffolds a **starting point**, not a finished application: no migrations, no tests, no
+  real password hashing in the auth routes.
+* Requires `uv` on the machine running the server.
+* Writes to the local filesystem only.
+
+---
+
+## 📄 License
+
+MIT
